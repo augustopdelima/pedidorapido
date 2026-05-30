@@ -1,0 +1,33 @@
+version: "3.8"
+
+services:
+
+  redis:
+    image: redis:7-alpine
+    networks:
+      - pedido-net
+
+  web:
+    image: pedidorapido-web
+    deploy:
+      replicas: 5
+    networks:
+      - pedido-net
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    configs:
+      - source: nginx-conf
+        target: /etc/nginx/nginx.conf
+    networks:
+      - pedido-net
+
+configs:
+  nginx-conf:
+    file: ./nginx/nginx.conf
+
+networks:
+  pedido-net:
+    driver: overlay
